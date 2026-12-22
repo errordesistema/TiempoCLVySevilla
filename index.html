@@ -143,7 +143,7 @@
       position: absolute;
       left: 32px;
       right: 340px;
-      bottom: 196px;
+      bottom: 208px;
     }
 
     #current-main {
@@ -362,6 +362,8 @@
       width: 100%;
       height: 100%;
       z-index: 2;
+      -webkit-filter: invert(92%) hue-rotate(180deg) brightness(82%) contrast(115%);
+      filter: invert(92%) hue-rotate(180deg) brightness(82%) contrast(115%);
     }
 
     #map-radar {
@@ -553,7 +555,7 @@
       #clock-hm { font-size: 120px; }
       #clock-sec { font-size: 44px; }
       #date-line { font-size: 24px; margin-top: 6px; }
-      #current-section { bottom: 170px; }
+      #current-section { bottom: 208px; }
       #current-temp { font-size: 92px; }
       #map-panel { width: 240px; }
       #map-box { width: 240px; height: 240px; }
@@ -648,7 +650,7 @@
         <div id="map-base"></div>
         <div id="map-radar"></div>
         <div id="map-overlay"></div>
-        <div id="map-attrib">&copy; CARTO &middot; RainViewer</div>
+        <div id="map-attrib">&copy; OpenStreetMap &middot; RainViewer</div>
       </div>
       <div id="map-legend">
         <div id="legend-bar-wrap"><div id="legend-bar"></div></div>
@@ -1135,19 +1137,17 @@
           '<circle cx="' + cx + '" cy="' + cy + '" r="' + r10.toFixed(1) + '" fill="none" stroke="#1C2733" stroke-width="1"/>' +
           '</svg>';
 
-        /* 2. Tiles base oscuros de CARTO (sin clave API) */
+        /* 2. Tiles base de OpenStreetMap (oscurecidos por CSS en #map-base) */
         elMapBase.innerHTML = '';
         var minTx = Math.floor(left / TILE_SIZE);
         var maxTx = Math.floor((left + w - 1) / TILE_SIZE);
         var minTy = Math.floor(top / TILE_SIZE);
         var maxTy = Math.floor((top + h - 1) / TILE_SIZE);
-        var subs = ['a', 'b', 'c', 'd'];
         var tx, ty;
 
         for (tx = minTx; tx <= maxTx; tx++) {
           for (ty = minTy; ty <= maxTy; ty++) {
             var img = document.createElement('img');
-            var sub = subs[Math.abs(tx + ty) % subs.length];
             img.className = 'map-tile';
             img.width = TILE_SIZE;
             img.height = TILE_SIZE;
@@ -1158,7 +1158,7 @@
             img.onerror = function () {
               this.style.display = 'none';
             };
-            img.src = 'https://' + sub + '.basemaps.cartocdn.com/dark_all/' + MAP_ZOOM + '/' + tx + '/' + ty + '.png';
+            img.src = 'https://tile.openstreetmap.org/' + MAP_ZOOM + '/' + tx + '/' + ty + '.png';
             elMapBase.appendChild(img);
           }
         }
