@@ -779,6 +779,29 @@
         return Math.round(val) + '\u00b0';
       }
 
+      function getWindColor(kmh) {
+        if (kmh === null || kmh === undefined || isNaN(kmh)) {
+          return '#FFFFFF';
+        }
+        if (kmh <= 5) {
+          return '#B0BEC5'; /* Calma */
+        }
+        if (kmh <= 15) {
+          return '#69F0AE'; /* Flojo */
+        }
+        if (kmh <= 30) {
+          return '#FFD54F'; /* Moderado */
+        }
+        if (kmh <= 50) {
+          return '#FF9100'; /* Fuerte */
+        }
+        if (kmh <= 80) {
+          return '#FF5252'; /* Muy fuerte */
+        }
+        return '#EA80FC';   /* Huracanado */
+      }
+
+      
       function setStatus(html) {
         elStatusLine.innerHTML = html;
       }
@@ -995,9 +1018,12 @@
         var rainProb = (daily.precipitation_probability_max && daily.precipitation_probability_max.length > 0 && daily.precipitation_probability_max[0] !== null)
           ? Math.round(daily.precipitation_probability_max[0]) + '%'
           : '0%';
-        var windStr = (cur.wind_speed_10m !== null && cur.wind_speed_10m !== undefined)
-          ? Math.round(cur.wind_speed_10m) + ' km/h'
-          : '-- km/h';
+
+        var hasWind = (cur.wind_speed_10m !== null && cur.wind_speed_10m !== undefined && !isNaN(cur.wind_speed_10m));
+        var windVal = hasWind ? Math.round(cur.wind_speed_10m) : null;
+        var windStr = hasWind ? (windVal + ' km/h') : '-- km/h';
+        var windColor = hasWind ? getWindColor(windVal) : null;
+        
         var humStr = (cur.relative_humidity_2m !== null && cur.relative_humidity_2m !== undefined)
           ? Math.round(cur.relative_humidity_2m) + '%'
           : '--%';
@@ -1008,14 +1034,20 @@
 
         elMFeels.innerHTML = feelsStr;
         elMRain.innerHTML = rainProb;
+
         elMWind.innerHTML = windStr;
+        elMWind.style.color = windColor ? windColor : '#F5F5F5';
+        
         elMHum.innerHTML = humStr;
         elMSun.innerHTML = sunrise + ' / ' + sunset;
 
         elPsSunrise.innerHTML = sunrise;
         elPsSunset.innerHTML = sunset;
         elPsRain.innerHTML = rainProb;
+        
         elPsWind.innerHTML = windStr;
+        elPsWind.style.color = windColor ? windColor : '#FFFFFF';
+        
         elPsHum.innerHTML = humStr;
 
         renderHourly(data.hourly);
