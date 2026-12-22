@@ -1,0 +1,1297 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="utf-8">
+  <title>Reloj y Tiempo - Sevilla</title>
+
+  <!-- Viewport adaptado a iPad mini (bloquea zoom accidental) -->
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+
+  <!-- Etiquetas meta para modo pantalla completa sin barras en iOS (iOS 9 a 12) -->
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <meta name="apple-mobile-web-app-title" content="Sevilla Clima">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="format-detection" content="telephone=no">
+
+  <style type="text/css">
+    * {
+      -webkit-box-sizing: border-box;
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      margin: 0;
+      padding: 0;
+      overflow: hidden;
+      background-color: #000000;
+      color: #FFFFFF;
+      font-family: "Helvetica Neue", Helvetica, Arial, sans-serif;
+      -webkit-font-smoothing: antialiased;
+      -webkit-user-select: none;
+      user-select: none;
+      -webkit-touch-callout: none;
+    }
+
+    #app {
+      position: fixed;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background-color: #000000;
+    }
+
+    /* ================= ZONA SUPERIOR: RELOJ Y FECHA ================= */
+    #header {
+      position: absolute;
+      top: 32px;
+      left: 32px;
+      right: 32px;
+    }
+
+    #clock-row {
+      line-height: 0.92;
+      white-space: nowrap;
+    }
+
+    #clock-hm {
+      font-size: 152px;
+      font-weight: 700;
+      letter-spacing: -4px;
+      color: #FFFFFF;
+    }
+
+    #clock-sec {
+      font-size: 56px;
+      font-weight: 300;
+      color: #9E9E9E;
+      margin-left: 8px;
+      vertical-align: baseline;
+    }
+
+    #date-line {
+      margin-top: 12px;
+      font-size: 32px;
+      font-weight: 400;
+      color: #E0E0E0;
+      letter-spacing: 0.2px;
+    }
+
+    #status-line {
+      margin-top: 8px;
+      font-size: 16px;
+      color: #9E9E9E;
+      letter-spacing: 0.4px;
+    }
+
+    .status-ok {
+      color: #69F0AE;
+    }
+
+    .status-err {
+      color: #FF8A80;
+    }
+
+    #refresh-btn {
+      position: absolute;
+      top: 34px;
+      right: 32px;
+      width: 52px;
+      height: 52px;
+      border: 1px solid #424242;
+      -webkit-border-radius: 26px;
+      border-radius: 26px;
+      background-color: #121212;
+      color: #FFFFFF;
+      font-size: 26px;
+      line-height: 48px;
+      text-align: center;
+      cursor: pointer;
+      z-index: 20;
+    }
+
+    #refresh-btn:active {
+      background-color: #2C2C2C;
+      border-color: #9E9E9E;
+    }
+
+    #city-badge {
+      position: absolute;
+      top: 43px;
+      right: 98px;
+      font-size: 16px;
+      font-weight: 700;
+      letter-spacing: 1.5px;
+      color: #BDBDBD;
+      text-transform: uppercase;
+      white-space: nowrap;
+      border: 1px solid #333333;
+      -webkit-border-radius: 8px;
+      border-radius: 8px;
+      padding: 6px 12px;
+      background-color: #0D0D0D;
+    }
+
+    /* ================= TIEMPO ACTUAL (IZQUIERDA) ================= */
+    #current-section {
+      position: absolute;
+      left: 32px;
+      right: 340px;
+      bottom: 208px;
+    }
+
+    #current-main {
+      display: table;
+      width: 100%;
+    }
+
+    #current-icon-cell {
+      display: table-cell;
+      width: 118px;
+      vertical-align: middle;
+    }
+
+    #current-temp-cell {
+      display: table-cell;
+      width: 195px;
+      vertical-align: middle;
+      padding-left: 8px;
+    }
+
+    #current-temp {
+      font-size: 116px;
+      font-weight: 700;
+      line-height: 0.95;
+      letter-spacing: -4px;
+      color: #FFFFFF;
+    }
+
+    #current-desc-cell {
+      display: table-cell;
+      vertical-align: middle;
+      padding-left: 14px;
+    }
+
+    #weather-desc {
+      font-size: 32px;
+      font-weight: 600;
+      color: #FFFFFF;
+      line-height: 1.15;
+    }
+
+    #today-hl {
+      margin-top: 8px;
+      font-size: 24px;
+      font-weight: 500;
+    }
+
+    .temp-max {
+      color: #FFD54F;
+    }
+
+    .temp-min {
+      color: #64B5F6;
+      margin-left: 16px;
+    }
+
+    #metrics-table {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+      margin-top: 18px;
+      border-top: 1px solid #2A2A2A;
+      padding-top: 12px;
+    }
+
+    .metric-cell {
+      display: table-cell;
+      vertical-align: top;
+      padding-right: 6px;
+    }
+
+    .metric-label {
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #9E9E9E;
+      text-transform: uppercase;
+    }
+
+    .metric-val {
+      margin-top: 3px;
+      font-size: 22px;
+      font-weight: 600;
+      color: #F5F5F5;
+    }
+
+    .metric-rain {
+      color: #64B5F6;
+    }
+
+    /* ================= PRONOSTICO DE HOY / PROXIMAS HORAS ================= */
+    #forecast-section {
+      position: absolute;
+      left: 32px;
+      right: 340px;
+      bottom: 28px;
+    }
+
+    #forecast-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.4px;
+      color: #9E9E9E;
+      text-transform: uppercase;
+      margin-bottom: 8px;
+    }
+
+    #forecast-table {
+      display: table;
+      width: 100%;
+      table-layout: fixed;
+      border-collapse: separate;
+      border-spacing: 6px 0;
+      margin-left: -6px;
+    }
+
+    .fc-cell {
+      display: table-cell;
+      text-align: center;
+      vertical-align: middle;
+      background-color: #111111;
+      border: 1px solid #2B2B2B;
+      -webkit-border-radius: 10px;
+      border-radius: 10px;
+      padding: 10px 4px;
+    }
+
+    .fc-time {
+      font-size: 17px;
+      font-weight: 600;
+      color: #E0E0E0;
+    }
+
+    .fc-daytag {
+      font-size: 10px;
+      color: #9E9E9E;
+      margin-left: 3px;
+      vertical-align: top;
+    }
+
+    .fc-icon {
+      margin: 4px auto;
+      height: 40px;
+      line-height: 40px;
+    }
+
+    .fc-temp {
+      font-size: 26px;
+      font-weight: 700;
+      color: #FFFFFF;
+      line-height: 1.1;
+    }
+
+    .fc-rain {
+      margin-top: 3px;
+      font-size: 14px;
+      font-weight: 600;
+      color: #64B5F6;
+    }
+
+    /* ================= MAPA METEOROLOGICO (ESQUINA INFERIOR DERECHA) ================= */
+    #map-panel {
+      position: absolute;
+      right: 32px;
+      bottom: 28px;
+      width: 276px;
+    }
+
+    #map-header {
+      display: table;
+      width: 100%;
+      margin-bottom: 6px;
+    }
+
+    #map-title {
+      display: table-cell;
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: 1px;
+      color: #BDBDBD;
+      text-transform: uppercase;
+    }
+
+    #map-radar-status {
+      display: table-cell;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 600;
+      color: #64B5F6;
+    }
+
+    #map-box {
+      position: relative;
+      width: 276px;
+      height: 276px;
+      overflow: hidden;
+      background-color: #0E1318;
+      border: 1px solid #424242;
+      -webkit-border-radius: 12px;
+      border-radius: 12px;
+    }
+
+    #map-grid-fallback {
+      position: absolute;
+      top: 0;
+      right: 0;
+      bottom: 0;
+      left: 0;
+      z-index: 1;
+    }
+
+    #map-base {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 2;
+      -webkit-filter: invert(92%) hue-rotate(180deg) brightness(82%) contrast(115%);
+      filter: invert(92%) hue-rotate(180deg) brightness(82%) contrast(115%);
+    }
+
+    #map-radar {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 3;
+      opacity: 0.72;
+    }
+
+    .map-tile {
+      position: absolute;
+      border: 0;
+      margin: 0;
+      padding: 0;
+    }
+
+    #map-overlay {
+      position: absolute;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 4;
+      pointer-events: none;
+    }
+
+    #map-attrib {
+      position: absolute;
+      left: 6px;
+      bottom: 5px;
+      z-index: 5;
+      font-size: 9px;
+      color: #BDBDBD;
+      background-color: rgba(0, 0, 0, 0.72);
+      padding: 1px 5px;
+      -webkit-border-radius: 4px;
+      border-radius: 4px;
+      pointer-events: none;
+    }
+
+    #map-legend {
+      margin-top: 6px;
+      display: table;
+      width: 100%;
+    }
+
+    #legend-bar-wrap {
+      display: table-cell;
+      width: 110px;
+      vertical-align: middle;
+    }
+
+    #legend-bar {
+      width: 100px;
+      height: 6px;
+      -webkit-border-radius: 3px;
+      border-radius: 3px;
+      background: -webkit-linear-gradient(left, #4FC3F7, #1E88E5, #FDD835, #E53935);
+      background: linear-gradient(to right, #4FC3F7, #1E88E5, #FDD835, #E53935);
+    }
+
+    #legend-label {
+      display: table-cell;
+      font-size: 11px;
+      color: #9E9E9E;
+      text-align: right;
+      vertical-align: middle;
+    }
+
+    /* Resumen lateral solo visible en orientacion vertical (768x1024) */
+    #portrait-summary {
+      display: none;
+      position: absolute;
+      left: 28px;
+      right: 312px;
+      bottom: 28px;
+      background-color: #0E0E0E;
+      border: 1px solid #2B2B2B;
+      -webkit-border-radius: 12px;
+      border-radius: 12px;
+      padding: 18px 20px;
+    }
+
+    .ps-title {
+      font-size: 13px;
+      font-weight: 700;
+      letter-spacing: 1.2px;
+      color: #9E9E9E;
+      text-transform: uppercase;
+      margin-bottom: 12px;
+    }
+
+    .ps-row {
+      display: table;
+      width: 100%;
+      padding: 8px 0;
+      border-bottom: 1px solid #1F1F1F;
+    }
+
+    .ps-row-last {
+      border-bottom: 0;
+      padding-bottom: 0;
+    }
+
+    .ps-k {
+      display: table-cell;
+      font-size: 19px;
+      color: #BDBDBD;
+    }
+
+    .ps-v {
+      display: table-cell;
+      text-align: right;
+      font-size: 21px;
+      font-weight: 700;
+      color: #FFFFFF;
+    }
+
+    /* ================= ADAPTACION VERTICAL (iPad mini 768x1024) ================= */
+    @media screen and (max-width: 820px) {
+      #header {
+        top: 34px;
+        left: 28px;
+        right: 28px;
+      }
+
+      #clock-hm {
+        font-size: 132px;
+      }
+
+      #clock-sec {
+        font-size: 48px;
+      }
+
+      #date-line {
+        font-size: 27px;
+      }
+
+      #city-badge {
+        display: none;
+      }
+
+      #refresh-btn {
+        top: 36px;
+        right: 28px;
+      }
+
+      #current-section {
+        top: 256px;
+        bottom: auto;
+        left: 28px;
+        right: 28px;
+      }
+
+      #metrics-table {
+        margin-top: 14px;
+      }
+
+      #forecast-section {
+        top: 500px;
+        bottom: auto;
+        left: 28px;
+        right: 28px;
+      }
+
+      #map-panel {
+        right: 28px;
+        bottom: 28px;
+        width: 260px;
+      }
+
+      #map-box {
+        width: 260px;
+        height: 260px;
+      }
+
+      #portrait-summary {
+        display: block;
+        height: 294px;
+      }
+    }
+
+    /* Ajuste fino para pantallas apaisadas ligeramente mas bajas */
+    @media screen and (min-width: 821px) and (max-height: 680px) {
+      #header { top: 20px; }
+      #clock-hm { font-size: 120px; }
+      #clock-sec { font-size: 44px; }
+      #date-line { font-size: 24px; margin-top: 6px; }
+      #current-section { bottom: 208px; }
+      #current-temp { font-size: 92px; }
+      #map-panel { width: 240px; }
+      #map-box { width: 240px; height: 240px; }
+      #current-section, #forecast-section { right: 300px; }
+    }
+  </style>
+</head>
+<body>
+  <div id="app">
+    <div id="city-badge">SEVILLA</div>
+    <div id="refresh-btn" title="Actualizar ahora">&#8635;</div>
+
+    <!-- Reloj y fecha -->
+    <div id="header">
+      <div id="clock-row">
+        <span id="clock-hm">--:--</span><span id="clock-sec">--</span>
+      </div>
+      <div id="date-line">Cargando fecha...</div>
+      <div id="status-line">Conectando con Open-Meteo...</div>
+    </div>
+
+    <!-- Clima actual -->
+    <div id="current-section">
+      <div id="current-main">
+        <div id="current-icon-cell"></div>
+        <div id="current-temp-cell">
+          <div id="current-temp">--&deg;</div>
+        </div>
+        <div id="current-desc-cell">
+          <div id="weather-desc">Cargando clima...</div>
+          <div id="today-hl">
+            <span class="temp-max" id="temp-max">M&aacute;x --&deg;</span>
+            <span class="temp-min" id="temp-min">M&iacute;n --&deg;</span>
+          </div>
+        </div>
+      </div>
+
+      <div id="metrics-table">
+        <div class="metric-cell">
+          <div class="metric-label">Sensaci&oacute;n</div>
+          <div class="metric-val" id="m-feels">--&deg;</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Lluvia hoy</div>
+          <div class="metric-val metric-rain" id="m-rain">--%</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Viento</div>
+          <div class="metric-val" id="m-wind">-- km/h</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Humedad</div>
+          <div class="metric-val" id="m-hum">--%</div>
+        </div>
+        <div class="metric-cell">
+          <div class="metric-label">Orto / Ocaso</div>
+          <div class="metric-val" id="m-sun">--:-- / --:--</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Pronostico por horas -->
+    <div id="forecast-section">
+      <div id="forecast-title">Pron&oacute;stico de hoy</div>
+      <div id="forecast-table">
+        <div class="fc-cell"><div class="fc-time">--:--</div><div class="fc-icon"></div><div class="fc-temp">--&deg;</div><div class="fc-rain">--%</div></div>
+        <div class="fc-cell"><div class="fc-time">--:--</div><div class="fc-icon"></div><div class="fc-temp">--&deg;</div><div class="fc-rain">--%</div></div>
+        <div class="fc-cell"><div class="fc-time">--:--</div><div class="fc-icon"></div><div class="fc-temp">--&deg;</div><div class="fc-rain">--%</div></div>
+        <div class="fc-cell"><div class="fc-time">--:--</div><div class="fc-icon"></div><div class="fc-temp">--&deg;</div><div class="fc-rain">--%</div></div>
+        <div class="fc-cell"><div class="fc-time">--:--</div><div class="fc-icon"></div><div class="fc-temp">--&deg;</div><div class="fc-rain">--%</div></div>
+      </div>
+    </div>
+
+    <!-- Resumen adicional visible solo en vertical -->
+    <div id="portrait-summary">
+      <div class="ps-title">Resumen de hoy &middot; Sevilla</div>
+      <div class="ps-row"><span class="ps-k">Salida del sol</span><span class="ps-v" id="ps-sunrise">--:--</span></div>
+      <div class="ps-row"><span class="ps-k">Puesta del sol</span><span class="ps-v" id="ps-sunset">--:--</span></div>
+      <div class="ps-row"><span class="ps-k">Prob. lluvia</span><span class="ps-v metric-rain" id="ps-rain">--%</span></div>
+      <div class="ps-row"><span class="ps-k">Viento actual</span><span class="ps-v" id="ps-wind">-- km/h</span></div>
+      <div class="ps-row ps-row-last"><span class="ps-k">Humedad</span><span class="ps-v" id="ps-hum">--%</span></div>
+    </div>
+
+    <!-- Mapa meteorologico en esquina con radio de 10 km -->
+    <div id="map-panel">
+      <div id="map-header">
+        <div id="map-title">Mapa &middot; Radio 10 km</div>
+        <div id="map-radar-status">Radar...</div>
+      </div>
+      <div id="map-box">
+        <div id="map-grid-fallback"></div>
+        <div id="map-base"></div>
+        <div id="map-radar"></div>
+        <div id="map-overlay"></div>
+        <div id="map-attrib">&copy; OpenStreetMap &middot; RainViewer</div>
+      </div>
+      <div id="map-legend">
+        <div id="legend-bar-wrap"><div id="legend-bar"></div></div>
+        <div id="legend-label">Precipitaci&oacute;n radar</div>
+      </div>
+    </div>
+  </div>
+
+  <script type="text/javascript">
+    (function () {
+      'use strict';
+
+      /* ================= CONFIGURACION ================= */
+      /* Coordenadas del centro de Sevilla */
+      var SEVILLA_LAT = 37.3891;
+      var SEVILLA_LON = -5.9845;
+      var UPDATE_INTERVAL_MS = 30 * 60 * 1000; /* 30 minutos */
+      var MAP_ZOOM = 10;                       /* ~121 m/px: circulo 10 km cabe con margen */
+      var RADAR_MAX_ZOOM = 7;                  /* Sobreescala radar desde z=7 para evitar limite de zoom */
+      var TILE_SIZE = 256;
+      var RADIUS_METERS = 10000;               /* 10 km exactos */
+
+      var WEATHER_URL =
+        'https://api.open-meteo.com/v1/forecast' +
+        '?latitude=' + SEVILLA_LAT +
+        '&longitude=' + SEVILLA_LON +
+        '&current=temperature_2m,relative_humidity_2m,apparent_temperature,is_day,weather_code,wind_speed_10m' +
+        '&hourly=temperature_2m,precipitation_probability,weather_code,is_day' +
+        '&daily=weather_code,temperature_2m_max,temperature_2m_min,precipitation_probability_max,sunrise,sunset' +
+        '&timezone=Europe%2FMadrid' +
+        '&forecast_days=2';
+
+      var RAINVIEWER_URL = 'https://api.rainviewer.com/public/weather-maps.json';
+
+      var DAYS_ES = [
+        'Domingo', 'Lunes', 'Martes', 'Mi\u00e9rcoles',
+        'Jueves', 'Viernes', 'S\u00e1bado'
+      ];
+      var MONTHS_ES = [
+        'enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio',
+        'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre'
+      ];
+
+      var lastWeatherOkMs = 0;
+      var lastRadarPath = null;
+      var lastRadarHost = '';
+      var lastRadarTime = 0;
+      var resizeTimer = null;
+
+      /* ================= REFERENCIAS DOM ================= */
+      var elClockHM = document.getElementById('clock-hm');
+      var elClockSec = document.getElementById('clock-sec');
+      var elDateLine = document.getElementById('date-line');
+      var elStatusLine = document.getElementById('status-line');
+      var elRefreshBtn = document.getElementById('refresh-btn');
+
+      var elCurIcon = document.getElementById('current-icon-cell');
+      var elCurTemp = document.getElementById('current-temp');
+      var elWeatherDesc = document.getElementById('weather-desc');
+      var elTempMax = document.getElementById('temp-max');
+      var elTempMin = document.getElementById('temp-min');
+
+      var elMFeels = document.getElementById('m-feels');
+      var elMRain = document.getElementById('m-rain');
+      var elMWind = document.getElementById('m-wind');
+      var elMHum = document.getElementById('m-hum');
+      var elMSun = document.getElementById('m-sun');
+
+      var elPsSunrise = document.getElementById('ps-sunrise');
+      var elPsSunset = document.getElementById('ps-sunset');
+      var elPsRain = document.getElementById('ps-rain');
+      var elPsWind = document.getElementById('ps-wind');
+      var elPsHum = document.getElementById('ps-hum');
+
+      var elForecastTitle = document.getElementById('forecast-title');
+      var elForecastTable = document.getElementById('forecast-table');
+
+      var elMapBox = document.getElementById('map-box');
+      var elMapFallback = document.getElementById('map-grid-fallback');
+      var elMapBase = document.getElementById('map-base');
+      var elMapRadar = document.getElementById('map-radar');
+      var elMapOverlay = document.getElementById('map-overlay');
+      var elMapRadarStatus = document.getElementById('map-radar-status');
+
+      /* ================= UTILIDADES ES5 ================= */
+      function pad2(n) {
+        return n < 10 ? '0' + n : '' + n;
+      }
+
+      function formatHM(d) {
+        return pad2(d.getHours()) + ':' + pad2(d.getMinutes());
+      }
+
+      function formatDateKey(d) {
+        return d.getFullYear() + '-' + pad2(d.getMonth() + 1) + '-' + pad2(d.getDate());
+      }
+
+      /* Parseo manual para evitar fallos con ISO-8601 en Safari iOS 9 */
+      function parseIsoLocal(str) {
+        if (!str || str.length < 16) {
+          return null;
+        }
+        var y = parseInt(str.substring(0, 4), 10);
+        var m = parseInt(str.substring(5, 7), 10) - 1;
+        var day = parseInt(str.substring(8, 10), 10);
+        var hh = parseInt(str.substring(11, 13), 10);
+        var mm = parseInt(str.substring(14, 16), 10);
+        if (isNaN(y) || isNaN(m) || isNaN(day) || isNaN(hh) || isNaN(mm)) {
+          return null;
+        }
+        return new Date(y, m, day, hh, mm, 0, 0);
+      }
+
+      function roundTemp(val) {
+        if (val === null || val === undefined || isNaN(val)) {
+          return '--\u00b0';
+        }
+        return Math.round(val) + '\u00b0';
+      }
+
+      function setStatus(html) {
+        elStatusLine.innerHTML = html;
+      }
+
+      /* ================= RELOJ Y FECHA ================= */
+      function updateClock() {
+        var now = new Date();
+        elClockHM.innerHTML = pad2(now.getHours()) + ':' + pad2(now.getMinutes());
+        elClockSec.innerHTML = pad2(now.getSeconds());
+        elDateLine.innerHTML =
+          DAYS_ES[now.getDay()] + ', ' +
+          now.getDate() + ' de ' +
+          MONTHS_ES[now.getMonth()] + ' de ' +
+          now.getFullYear();
+      }
+
+      /* ================= ICONOS SVG DE ALTO CONTRASTE ================= */
+      function getWmoInfo(code, isDay) {
+        var c = parseInt(code, 10);
+        var day = (isDay === 0) ? false : true;
+
+        if (c === 0) {
+          return { text: day ? 'Despejado' : 'Noche despejada', icon: day ? 'clear-day' : 'clear-night' };
+        }
+        if (c === 1) {
+          return { text: 'Mayormente despejado', icon: day ? 'partly-day' : 'partly-night' };
+        }
+        if (c === 2) {
+          return { text: 'Parcialmente nublado', icon: day ? 'partly-day' : 'partly-night' };
+        }
+        if (c === 3) {
+          return { text: 'Nublado', icon: 'cloudy' };
+        }
+        if (c === 45 || c === 48) {
+          return { text: 'Niebla', icon: 'fog' };
+        }
+        if (c === 51 || c === 53 || c === 55) {
+          return { text: 'Llovizna', icon: 'drizzle' };
+        }
+        if (c === 56 || c === 57) {
+          return { text: 'Llovizna helada', icon: 'drizzle' };
+        }
+        if (c === 61 || c === 63) {
+          return { text: c === 61 ? 'Lluvia d\u00e9bil' : 'Lluvia moderada', icon: 'rain' };
+        }
+        if (c === 65) {
+          return { text: 'Lluvia fuerte', icon: 'heavy-rain' };
+        }
+        if (c === 66 || c === 67) {
+          return { text: 'Lluvia helada', icon: 'rain' };
+        }
+        if (c === 71 || c === 73 || c === 75 || c === 77) {
+          return { text: 'Nieve', icon: 'snow' };
+        }
+        if (c === 80 || c === 81 || c === 82) {
+          return { text: c === 82 ? 'Chubascos fuertes' : 'Chubascos', icon: c === 82 ? 'heavy-rain' : 'rain' };
+        }
+        if (c === 85 || c === 86) {
+          return { text: 'Chubascos de nieve', icon: 'snow' };
+        }
+        if (c === 95 || c === 96 || c === 99) {
+          return { text: c === 95 ? 'Tormenta' : 'Tormenta con granizo', icon: 'storm' };
+        }
+        return { text: 'Variable', icon: 'cloudy' };
+      }
+
+      function buildWeatherSvg(kind, size) {
+        var open = '<svg xmlns="http://www.w3.org/2000/svg" width="' + size + '" height="' + size + '" viewBox="0 0 64 64">';
+        var close = '</svg>';
+        var cloud = '<path d="M18 46h28c6.6 0 11-4.3 11-10.2 0-5.4-4-9.8-9.3-10.3C46 18.6 39.8 14 32.5 14c-7.9 0-14.4 5.9-15.4 13.5C12.2 28.4 8 32.5 8 37.8 8 42.6 12.2 46 18 46z" fill="#ECEFF1"/>';
+        var cloudLow = '<path d="M16 40h30c5.8 0 10-3.8 10-9 0-4.9-3.6-8.8-8.3-9.2C46.2 15.8 40.6 11.8 34 11.8c-7 0-12.8 5.2-13.7 12C15.8 24.6 12 28.2 12 32.8 12 37 13.4 40 16 40z" fill="#CFD8DC"/>';
+
+        if (kind === 'clear-day') {
+          return open +
+            '<circle cx="32" cy="32" r="14" fill="#FFD54F"/>' +
+            '<g stroke="#FFD54F" stroke-width="4" stroke-linecap="round">' +
+            '<line x1="32" y1="6" x2="32" y2="12"/>' +
+            '<line x1="32" y1="52" x2="32" y2="58"/>' +
+            '<line x1="6" y1="32" x2="12" y2="32"/>' +
+            '<line x1="52" y1="32" x2="58" y2="32"/>' +
+            '<line x1="13.6" y1="13.6" x2="17.8" y2="17.8"/>' +
+            '<line x1="46.2" y1="46.2" x2="50.4" y2="50.4"/>' +
+            '<line x1="50.4" y1="13.6" x2="46.2" y2="17.8"/>' +
+            '<line x1="17.8" y1="46.2" x2="13.6" y2="50.4"/>' +
+            '</g>' + close;
+        }
+        if (kind === 'clear-night') {
+          return open +
+            '<path d="M40 12c-11 0-20 9-20 20s9 20 20 20c3.6 0 7-1 10-2.7-3.3 1-6.9 1-10.3-.2-8.2-2.9-12.6-11.9-9.7-20.1 2-5.6 6.8-9.5 12.5-10.4-.8-.3-1.7-.4-2.5-.4z" fill="#DCE7FF"/>' +
+            '<path d="M38 11c-10.5 0-19 8.5-19 19s8.5 19 19 19c4.7 0 9-1.7 12.4-4.6-2.5 1.1-5.2 1.7-8.1 1.7-10.1 0-18.3-8.2-18.3-18.3 0-6.5 3.4-12.2 8.5-15.4 1.7-.9 3.6-1.4 5.5-1.4z" fill="#E3ECFF"/>' +
+            '<circle cx="48" cy="18" r="2.2" fill="#FFFFFF"/>' +
+            '<circle cx="54" cy="27" r="1.5" fill="#DCE7FF"/>' +
+            close;
+        }
+        if (kind === 'partly-day') {
+          return open +
+            '<circle cx="24" cy="24" r="10" fill="#FFD54F"/>' +
+            '<g stroke="#FFD54F" stroke-width="3" stroke-linecap="round">' +
+            '<line x1="24" y1="7" x2="24" y2="11"/>' +
+            '<line x1="7" y1="24" x2="11" y2="24"/>' +
+            '<line x1="12" y1="12" x2="15" y2="15"/>' +
+            '<line x1="36" y1="12" x2="33" y2="15"/>' +
+            '</g>' +
+            '<path d="M22 48h26c5.5 0 9.5-3.8 9.5-8.8 0-4.6-3.4-8.4-7.9-8.8-1.4-5.7-6.5-9.8-12.6-9.8-6.7 0-12.3 5-13.1 11.4-4.2.7-7.4 4.2-7.4 8.5 0 4.2 3.3 7.5 5.5 7.5z" fill="#ECEFF1"/>' +
+            close;
+        }
+        if (kind === 'partly-night') {
+          return open +
+            '<circle cx="25" cy="22" r="10" fill="#DCE7FF"/>' +
+            '<circle cx="30" cy="18" r="8.5" fill="#000000"/>' +
+            '<path d="M22 48h26c5.5 0 9.5-3.8 9.5-8.8 0-4.6-3.4-8.4-7.9-8.8-1.4-5.7-6.5-9.8-12.6-9.8-6.7 0-12.3 5-13.1 11.4-4.2.7-7.4 4.2-7.4 8.5 0 4.2 3.3 7.5 5.5 7.5z" fill="#CFD8DC"/>' +
+            close;
+        }
+        if (kind === 'fog') {
+          return open +
+            '<g stroke="#B0BEC5" stroke-width="5" stroke-linecap="round">' +
+            '<line x1="12" y1="22" x2="52" y2="22"/>' +
+            '<line x1="8" y1="32" x2="48" y2="32"/>' +
+            '<line x1="16" y1="42" x2="56" y2="42"/>' +
+            '<line x1="12" y1="52" x2="42" y2="52"/>' +
+            '</g>' + close;
+        }
+        if (kind === 'drizzle') {
+          return open + cloudLow +
+            '<g stroke="#64B5F6" stroke-width="3.5" stroke-linecap="round">' +
+            '<line x1="22" y1="47" x2="20" y2="53"/>' +
+            '<line x1="33" y1="47" x2="31" y2="53"/>' +
+            '<line x1="44" y1="47" x2="42" y2="53"/>' +
+            '</g>' + close;
+        }
+        if (kind === 'rain' || kind === 'heavy-rain') {
+          var lines = (kind === 'heavy-rain')
+            ? '<line x1="19" y1="45" x2="14" y2="57"/><line x1="29" y1="45" x2="24" y2="57"/><line x1="39" y1="45" x2="34" y2="57"/><line x1="49" y1="45" x2="44" y2="57"/>'
+            : '<line x1="22" y1="46" x2="18" y2="56"/><line x1="33" y1="46" x2="29" y2="56"/><line x1="44" y1="46" x2="40" y2="56"/>';
+          return open + cloudLow +
+            '<g stroke="' + (kind === 'heavy-rain' ? '#29B6F6' : '#42A5F5') + '" stroke-width="4" stroke-linecap="round">' +
+            lines + '</g>' + close;
+        }
+        if (kind === 'snow') {
+          return open + cloudLow +
+            '<g fill="#FFFFFF">' +
+            '<circle cx="22" cy="49" r="3.2"/>' +
+            '<circle cx="33" cy="54" r="3.2"/>' +
+            '<circle cx="44" cy="49" r="3.2"/>' +
+            '</g>' + close;
+        }
+        if (kind === 'storm') {
+          return open + cloudLow +
+            '<polygon points="34,37 25,51 32,51 29,61 42,46 35,46" fill="#FFD54F"/>' +
+            '<g stroke="#42A5F5" stroke-width="3.5" stroke-linecap="round">' +
+            '<line x1="18" y1="46" x2="15" y2="54"/>' +
+            '<line x1="48" y1="46" x2="45" y2="54"/>' +
+            '</g>' + close;
+        }
+        return open + cloud + close;
+      }
+
+      /* ================= PETICIONES XHR CLASICAS ================= */
+      function xhrGetJson(url, onOk, onErr) {
+        var xhr = new XMLHttpRequest();
+        xhr.open('GET', url, true);
+        try {
+          xhr.timeout = 15000;
+        } catch (e) {}
+
+        xhr.onreadystatechange = function () {
+          if (xhr.readyState !== 4) {
+            return;
+          }
+          if (xhr.status >= 200 && xhr.status < 300) {
+            try {
+              var data = JSON.parse(xhr.responseText);
+              onOk(data);
+            } catch (err) {
+              onErr('JSON inv\u00e1lido');
+            }
+          } else {
+            onErr(xhr.status ? ('HTTP ' + xhr.status) : 'Error de red o SSL');
+          }
+        };
+
+        xhr.ontimeout = function () {
+          onErr('Tiempo agotado');
+        };
+
+        try {
+          xhr.send(null);
+        } catch (sendErr) {
+          onErr('No se pudo conectar');
+        }
+      }
+
+      /* ================= OPEN-METEO: CARGA Y RENDER ================= */
+      function renderWeather(data) {
+        if (!data || !data.current || !data.daily) {
+          setStatus('<span class="status-err">Datos incompletos de Open-Meteo</span>');
+          return;
+        }
+
+        var cur = data.current;
+        var daily = data.daily;
+        var wCode = (typeof cur.weather_code === 'number') ? cur.weather_code : cur.weathercode;
+        var isDay = (typeof cur.is_day === 'number') ? cur.is_day : 1;
+        var info = getWmoInfo(wCode, isDay);
+
+        elCurIcon.innerHTML = buildWeatherSvg(info.icon, 108);
+        elCurTemp.innerHTML = roundTemp(cur.temperature_2m);
+        elWeatherDesc.innerHTML = info.text;
+
+        elTempMax.innerHTML = 'M\u00e1x ' + roundTemp(daily.temperature_2m_max[0]);
+        elTempMin.innerHTML = 'M\u00edn ' + roundTemp(daily.temperature_2m_min[0]);
+
+        var feelsStr = roundTemp(cur.apparent_temperature);
+        var rainProb = (daily.precipitation_probability_max && daily.precipitation_probability_max.length > 0 && daily.precipitation_probability_max[0] !== null)
+          ? Math.round(daily.precipitation_probability_max[0]) + '%'
+          : '0%';
+        var windStr = (cur.wind_speed_10m !== null && cur.wind_speed_10m !== undefined)
+          ? Math.round(cur.wind_speed_10m) + ' km/h'
+          : '-- km/h';
+        var humStr = (cur.relative_humidity_2m !== null && cur.relative_humidity_2m !== undefined)
+          ? Math.round(cur.relative_humidity_2m) + '%'
+          : '--%';
+        var sunrise = (daily.sunrise && daily.sunrise[0] && daily.sunrise[0].length >= 16)
+          ? daily.sunrise[0].substring(11, 16) : '--:--';
+        var sunset = (daily.sunset && daily.sunset[0] && daily.sunset[0].length >= 16)
+          ? daily.sunset[0].substring(11, 16) : '--:--';
+
+        elMFeels.innerHTML = feelsStr;
+        elMRain.innerHTML = rainProb;
+        elMWind.innerHTML = windStr;
+        elMHum.innerHTML = humStr;
+        elMSun.innerHTML = sunrise + ' / ' + sunset;
+
+        elPsSunrise.innerHTML = sunrise;
+        elPsSunset.innerHTML = sunset;
+        elPsRain.innerHTML = rainProb;
+        elPsWind.innerHTML = windStr;
+        elPsHum.innerHTML = humStr;
+
+        renderHourly(data.hourly);
+
+        var now = new Date();
+        lastWeatherOkMs = now.getTime();
+        setStatus(
+          '<span class="status-ok">&#9679;</span> Actualizado ' + formatHM(now) +
+          ' &middot; Auto cada 30 min'
+        );
+      }
+
+      function renderHourly(hourly) {
+        if (!hourly || !hourly.time || !hourly.temperature_2m) {
+          return;
+        }
+        var now = new Date();
+        var todayKey = formatDateKey(now);
+        var nowHourFloor = new Date(now.getFullYear(), now.getMonth(), now.getDate(), now.getHours(), 0, 0, 0).getTime();
+
+        var startIdx = 0;
+        var i;
+        for (i = 0; i < hourly.time.length; i++) {
+          var slotDate = parseIsoLocal(hourly.time[i]);
+          if (slotDate && slotDate.getTime() > nowHourFloor) {
+            startIdx = i;
+            break;
+          }
+        }
+
+        /* Selecciona 5 tramos espaciados cada 3 h; si faltan, rellena con paso de 1 h */
+        var chosen = [];
+        var step = (hourly.time.length - startIdx >= 13) ? 3 : 2;
+        for (i = startIdx; i < hourly.time.length && chosen.length < 5; i += step) {
+          chosen.push(i);
+        }
+        if (chosen.length < 5) {
+          chosen = [];
+          for (i = Math.max(0, hourly.time.length - 5); i < hourly.time.length; i++) {
+            chosen.push(i);
+          }
+        }
+
+        var hasTomorrow = false;
+        var html = '';
+        for (i = 0; i < chosen.length; i++) {
+          var idx = chosen[i];
+          var ts = hourly.time[idx];
+          var dayKey = ts.substring(0, 10);
+          var hhmm = ts.substring(11, 16);
+          var dayTag = '';
+          if (dayKey !== todayKey) {
+            hasTomorrow = true;
+            dayTag = '<span class="fc-daytag">Ma\u00f1</span>';
+          }
+          var sCode = (hourly.weather_code && hourly.weather_code[idx] !== undefined) ? hourly.weather_code[idx] : 3;
+          var sDay = (hourly.is_day && hourly.is_day[idx] !== undefined) ? hourly.is_day[idx] : 1;
+          var sInfo = getWmoInfo(sCode, sDay);
+          var sTemp = roundTemp(hourly.temperature_2m[idx]);
+          var sRain = (hourly.precipitation_probability && hourly.precipitation_probability[idx] !== null && hourly.precipitation_probability[idx] !== undefined)
+            ? Math.round(hourly.precipitation_probability[idx]) + '%'
+            : '0%';
+
+          html +=
+            '<div class="fc-cell">' +
+              '<div class="fc-time">' + hhmm + dayTag + '</div>' +
+              '<div class="fc-icon">' + buildWeatherSvg(sInfo.icon, 38) + '</div>' +
+              '<div class="fc-temp">' + sTemp + '</div>' +
+              '<div class="fc-rain">' + sRain + '</div>' +
+            '</div>';
+        }
+
+        elForecastTitle.innerHTML = hasTomorrow ? 'Pr\u00f3ximas horas (hoy y ma\u00f1ana)' : 'Pron\u00f3stico de hoy';
+        elForecastTable.innerHTML = html;
+      }
+
+      function fetchWeather() {
+        setStatus('Actualizando datos de Sevilla...');
+        xhrGetJson(
+          WEATHER_URL,
+          renderWeather,
+          function (errMsg) {
+            var suffix = lastWeatherOkMs
+              ? (' &middot; \u00daltimo OK ' + formatHM(new Date(lastWeatherOkMs)))
+              : '';
+            setStatus('<span class="status-err">&#9679; Sin conexi\u00f3n (' + errMsg + ')</span>' + suffix);
+          }
+        );
+      }
+
+      /* ================= MAPA WEB MERCATOR + RADAR 10 KM ================= */
+      function lonToTileX(lon, z) {
+        return ((lon + 180) / 360) * Math.pow(2, z);
+      }
+
+      function latToTileY(lat, z) {
+        var rad = lat * Math.PI / 180;
+        return (1 - Math.log(Math.tan(rad) + 1 / Math.cos(rad)) / Math.PI) / 2 * Math.pow(2, z);
+      }
+
+      function metersPerPixel(lat, z) {
+        return 156543.03392 * Math.cos(lat * Math.PI / 180) / Math.pow(2, z);
+      }
+
+      function drawMapLayers() {
+        var w = elMapBox.clientWidth || 276;
+        var h = elMapBox.clientHeight || 276;
+        var cx = w / 2;
+        var cy = h / 2;
+
+        var centerWorldX = lonToTileX(SEVILLA_LON, MAP_ZOOM) * TILE_SIZE;
+        var centerWorldY = latToTileY(SEVILLA_LAT, MAP_ZOOM) * TILE_SIZE;
+        var left = centerWorldX - cx;
+        var top = centerWorldY - cy;
+
+        /* 1. Rejilla de respaldo por si fallan los tiles de mapa */
+        var mpp = metersPerPixel(SEVILLA_LAT, MAP_ZOOM);
+        var r10 = RADIUS_METERS / mpp;
+        var r5 = (RADIUS_METERS / 2) / mpp;
+
+        elMapFallback.innerHTML =
+          '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+          '<rect width="' + w + '" height="' + h + '" fill="#0D1218"/>' +
+          '<line x1="0" y1="' + cy + '" x2="' + w + '" y2="' + cy + '" stroke="#1C2733" stroke-width="1"/>' +
+          '<line x1="' + cx + '" y1="0" x2="' + cx + '" y2="' + h + '" stroke="#1C2733" stroke-width="1"/>' +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="' + r5.toFixed(1) + '" fill="none" stroke="#1C2733" stroke-width="1"/>' +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="' + r10.toFixed(1) + '" fill="none" stroke="#1C2733" stroke-width="1"/>' +
+          '</svg>';
+
+        /* 2. Tiles base de OpenStreetMap (oscurecidos por CSS en #map-base) */
+        elMapBase.innerHTML = '';
+        var minTx = Math.floor(left / TILE_SIZE);
+        var maxTx = Math.floor((left + w - 1) / TILE_SIZE);
+        var minTy = Math.floor(top / TILE_SIZE);
+        var maxTy = Math.floor((top + h - 1) / TILE_SIZE);
+        var tx, ty;
+
+        for (tx = minTx; tx <= maxTx; tx++) {
+          for (ty = minTy; ty <= maxTy; ty++) {
+            var img = document.createElement('img');
+            img.className = 'map-tile';
+            img.width = TILE_SIZE;
+            img.height = TILE_SIZE;
+            img.style.width = TILE_SIZE + 'px';
+            img.style.height = TILE_SIZE + 'px';
+            img.style.left = Math.round(tx * TILE_SIZE - left) + 'px';
+            img.style.top = Math.round(ty * TILE_SIZE - top) + 'px';
+            img.onerror = function () {
+              this.style.display = 'none';
+            };
+            img.src = 'https://tile.openstreetmap.org/' + MAP_ZOOM + '/' + tx + '/' + ty + '.png';
+            elMapBase.appendChild(img);
+          }
+        }
+
+        /* 3. Capa radar RainViewer sobreescalada desde z=7 si esta disponible */
+        renderRadarTiles(w, h, left, top);
+
+        /* 4. Superposicion SVG: circulo exacto 10 km, 5 km, pin Sevilla y brujula */
+        var labelY10 = Math.round(cy - r10 - 6);
+        var labelY5 = Math.round(cy - r5 - 4);
+        elMapOverlay.innerHTML =
+          '<svg xmlns="http://www.w3.org/2000/svg" width="' + w + '" height="' + h + '" viewBox="0 0 ' + w + ' ' + h + '">' +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="' + r10.toFixed(1) + '" fill="rgba(100,181,246,0.06)" stroke="#64B5F6" stroke-width="2" stroke-dasharray="6,4"/>' +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="' + r5.toFixed(1) + '" fill="none" stroke="#64B5F6" stroke-opacity="0.5" stroke-width="1" stroke-dasharray="3,4"/>' +
+          '<rect x="' + (cx - 22) + '" y="' + (labelY10 - 11) + '" width="44" height="14" rx="4" fill="rgba(0,0,0,0.78)"/>' +
+          '<text x="' + cx + '" y="' + labelY10 + '" font-family="Helvetica Neue, Arial, sans-serif" font-size="10" font-weight="bold" fill="#64B5F6" text-anchor="middle">10 km</text>' +
+          '<text x="' + cx + '" y="' + labelY5 + '" font-family="Helvetica Neue, Arial, sans-serif" font-size="9" fill="#B0BEC5" text-anchor="middle">5 km</text>' +
+          '<circle cx="' + cx + '" cy="' + cy + '" r="5" fill="#FFD54F" stroke="#000000" stroke-width="1.5"/>' +
+          '<rect x="' + (cx - 26) + '" y="' + (cy + 9) + '" width="52" height="15" rx="4" fill="rgba(0,0,0,0.78)"/>' +
+          '<text x="' + cx + '" y="' + (cy + 20) + '" font-family="Helvetica Neue, Arial, sans-serif" font-size="10" font-weight="bold" fill="#FFFFFF" text-anchor="middle">Sevilla</text>' +
+          '<text x="' + cx + '" y="14" font-family="Helvetica Neue, Arial, sans-serif" font-size="10" font-weight="bold" fill="#E0E0E0" text-anchor="middle">N</text>' +
+          '<text x="' + cx + '" y="' + (h - 8) + '" font-family="Helvetica Neue, Arial, sans-serif" font-size="10" font-weight="bold" fill="#9E9E9E" text-anchor="middle">S</text>' +
+          '<text x="' + (w - 10) + '" y="' + (cy + 4) + '" font-family="Helvetica Neue, Arial, sans-serif" font-size="10" font-weight="bold" fill="#9E9E9E" text-anchor="middle">E</text>' +
+          '<text x="10" y="' + (cy + 4) + '" font-family="Helvetica Neue, Arial, sans-serif" font-size="10" font-weight="bold" fill="#9E9E9E" text-anchor="middle">O</text>' +
+          '</svg>';
+      }
+
+      function renderRadarTiles(w, h, left, top) {
+        elMapRadar.innerHTML = '';
+        if (!lastRadarHost || !lastRadarPath) {
+          return;
+        }
+        var rZoom = Math.min(MAP_ZOOM, RADAR_MAX_ZOOM);
+        var scale = Math.pow(2, MAP_ZOOM - rZoom);
+        var scaledTile = TILE_SIZE * scale;
+
+        var minRx = Math.floor(left / scaledTile);
+        var maxRx = Math.floor((left + w - 1) / scaledTile);
+        var minRy = Math.floor(top / scaledTile);
+        var maxRy = Math.floor((top + h - 1) / scaledTile);
+        var rx, ry;
+
+        for (rx = minRx; rx <= maxRx; rx++) {
+          for (ry = minRy; ry <= maxRy; ry++) {
+            var img = document.createElement('img');
+            img.className = 'map-tile';
+            img.style.width = scaledTile + 'px';
+            img.style.height = scaledTile + 'px';
+            img.style.left = Math.round(rx * scaledTile - left) + 'px';
+            img.style.top = Math.round(ry * scaledTile - top) + 'px';
+            img.onerror = function () {
+              this.style.display = 'none';
+            };
+            img.src = lastRadarHost + lastRadarPath + '/256/' + rZoom + '/' + rx + '/' + ry + '/2/1_1.png';
+            elMapRadar.appendChild(img);
+          }
+        }
+      }
+
+      function fetchRadar() {
+        elMapRadarStatus.innerHTML = 'Radar...';
+        xhrGetJson(
+          RAINVIEWER_URL,
+          function (data) {
+            if (!data || !data.host || !data.radar || !data.radar.past || data.radar.past.length === 0) {
+              lastRadarPath = null;
+              elMapRadarStatus.innerHTML = 'Sin radar';
+              return;
+            }
+            var host = data.host;
+            if (host.charAt(host.length - 1) === '/') {
+              host = host.substring(0, host.length - 1);
+            }
+            var latest = data.radar.past[data.radar.past.length - 1];
+            lastRadarHost = host;
+            lastRadarPath = latest.path;
+            lastRadarTime = latest.time || 0;
+
+            var w = elMapBox.clientWidth || 276;
+            var h = elMapBox.clientHeight || 276;
+            var cx = w / 2;
+            var cy = h / 2;
+            var left = lonToTileX(SEVILLA_LON, MAP_ZOOM) * TILE_SIZE - cx;
+            var top = latToTileY(SEVILLA_LAT, MAP_ZOOM) * TILE_SIZE - cy;
+            renderRadarTiles(w, h, left, top);
+
+            if (lastRadarTime) {
+              elMapRadarStatus.innerHTML = 'Radar ' + formatHM(new Date(lastRadarTime * 1000));
+            } else {
+              elMapRadarStatus.innerHTML = 'Radar activo';
+            }
+          },
+          function () {
+            lastRadarPath = null;
+            elMapRadar.innerHTML = '';
+            elMapRadarStatus.innerHTML = 'Mapa base';
+          }
+        );
+      }
+
+      /* ================= INICIALIZACION Y EVENTOS ================= */
+      function refreshAll() {
+        fetchWeather();
+        fetchRadar();
+      }
+
+      function handleResize() {
+        if (resizeTimer) {
+          clearTimeout(resizeTimer);
+        }
+        resizeTimer = setTimeout(drawMapLayers, 180);
+      }
+
+      updateClock();
+      setInterval(updateClock, 1000);
+
+      drawMapLayers();
+      refreshAll();
+      setInterval(refreshAll, UPDATE_INTERVAL_MS);
+
+      elRefreshBtn.addEventListener('click', function () {
+        refreshAll();
+      }, false);
+
+      window.addEventListener('orientationchange', handleResize, false);
+      window.addEventListener('resize', handleResize, false);
+
+      document.addEventListener('visibilitychange', function () {
+        if (!document.hidden && (new Date().getTime() - lastWeatherOkMs > UPDATE_INTERVAL_MS)) {
+          refreshAll();
+        }
+      }, false);
+    })();
+  </script>
+</body>
+</html>
