@@ -131,11 +131,19 @@
       color: #BDBDBD;
       text-transform: uppercase;
       white-space: nowrap;
+      text-decoration: none;
       border: 1px solid #333333;
       -webkit-border-radius: 8px;
       border-radius: 8px;
       padding: 6px 12px;
       background-color: #0D0D0D;
+      cursor: pointer;
+      z-index: 20;
+    }
+
+    #city-badge:active {
+      background-color: #2C2C2C;
+      border-color: #9E9E9E;
     }
 
     /* ================= TIEMPO ACTUAL (IZQUIERDA) ================= */
@@ -565,7 +573,7 @@
 </head>
 <body>
   <div id="app">
-    <div id="city-badge">CABEZA LA VACA</div>
+    <a id="city-badge" href="index.html" >CABEZA LA VACA</a>
     <div id="refresh-btn" title="Actualizar ahora">&#8635;</div>
 
     <!-- Reloj y fecha -->
@@ -1291,9 +1299,17 @@
           refreshAll();
         }
       }, false);
-      document.getElementById('city-badge').addEventListener('click', function () {
-      window.location.href = 'index.html';
-      }, false);
+
+      var elCityBadge = document.getElementById('city-badge');
+      if (elCityBadge) {
+        elCityBadge.addEventListener('click', function (e) {
+          if (e && e.preventDefault) {
+            e.preventDefault();
+          }
+          window.location.href = 'index.html';
+        }, false);
+      }
+
 
     })();
   </script>
