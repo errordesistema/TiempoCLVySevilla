@@ -1017,7 +1017,7 @@
         var feelsStr = roundTemp(cur.apparent_temperature);
         var rainProb = (daily.precipitation_probability_max && daily.precipitation_probability_max.length > 0 && daily.precipitation_probability_max[0] !== null)
           ? Math.round(daily.precipitation_probability_max[0]) + '%'
-          : '0%';
+          : '--%';
         
         var hasWind = (cur.wind_speed_10m !== null && cur.wind_speed_10m !== undefined && !isNaN(cur.wind_speed_10m));
         var windVal = hasWind ? Math.round(cur.wind_speed_10m) : null;
@@ -1106,7 +1106,7 @@
           var sTemp = roundTemp(hourly.temperature_2m[idx]);
           var sRain = (hourly.precipitation_probability && hourly.precipitation_probability[idx] !== null && hourly.precipitation_probability[idx] !== undefined)
             ? Math.round(hourly.precipitation_probability[idx]) + '%'
-            : '0%';
+            : '--%';
 
           html +=
             '<div class="fc-cell">' +
